@@ -1,20 +1,21 @@
-import React from "react";
+import React, { useState } from "react";
 import { ChevronRight } from "lucide-react";
 
 export default function MedpassProgress({ shifts = [] }) {
+  const [hoveredSection, setHoveredSection] = useState(null);
+
   if (!shifts || shifts.length === 0) {
     return (
-      <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+      <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
         <p className="text-gray-500 text-sm">No shift data available.</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+    <div className="bg-white rounded-2xl shadow-sm p-6 mb-6">
       <div className="flex items-center mb-4">
-        <ChevronRight className="w-4 h-4 text-gray-400 mr-2" />
-        <span className="text-sm font-medium text-gray-700">Med Pass Progress</span>
+        <span className="text-lg font-bold text-[#1B2B3A]">Med Pass Progress</span>
       </div>
 
       <div className="space-y-5">
@@ -23,48 +24,59 @@ export default function MedpassProgress({ shifts = [] }) {
           const completedPercent = total > 0 ? (completed / total) * 100 : 0;
           const missedPercent = total > 0 ? (missed / total) * 100 : 0;
           const remainingPercent = 100 - (completedPercent + missedPercent);
+          const isStarted = completed > 0 || missed > 0;
 
           return (
-            <div key={index}>
+            <div key={index} className="relative">
               {/* Header row */}
               <div className="flex justify-between mb-1">
                 <span className="text-sm font-medium text-gray-700">{name}</span>
                 <span className="text-xs text-gray-500">
-                  {completed} completed • {missed} missed
+                  {isStarted 
+                    ? `${completed} completed${missed > 0 ? ` • ${missed} missed` : ''} out of ${total}`
+                    : `0 of ${total} started`
+                  }
                 </span>
               </div>
 
-              {/* Progress bar */}
-              <div className="relative group w-full h-3 bg-gray-200 rounded-full overflow-hidden flex">
-                {/* Completed section (green) */}
-                <div
-                  className="bg-green-400 transition-all duration-500 relative"
-                  style={{ width: `${completedPercent}%` }}
-                >
-                  {completed > 0 && (
-                    <span className="absolute hidden group-hover:block text-xs text-white bg-gray-800 px-2 py-1 rounded shadow -top-7 left-1/2 transform -translate-x-1/2 whitespace-nowrap z-10">
-                      {completed} completed
-                    </span>
-                  )}
+              {/* Tooltip that appears above the bar */}
+              {hoveredSection?.shift === index && (
+                <div className="absolute -top-10 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-3 py-2 rounded shadow-lg z-50 whitespace-nowrap">
+                  {hoveredSection.text}
                 </div>
+              )}
+
+              {/* Progress bar */}
+              <div className="relative w-full h-3 bg-gray-200 rounded-full overflow-visible flex cursor-pointer">
+                {/* Completed section (green) */}
+                {completedPercent > 0 && (
+                  <div
+                    className="bg-green-400 hover:bg-green-500 transition-all duration-200"
+                    style={{ width: `${completedPercent}%` }}
+                    onMouseEnter={() => setHoveredSection({ shift: index, text: `${completed} completed` })}
+                    onMouseLeave={() => setHoveredSection(null)}
+                  />
+                )}
 
                 {/* Missed section (red) */}
-                <div
-                  className="bg-red-400 transition-all duration-500 relative"
-                  style={{ width: `${missedPercent}%` }}
-                >
-                  {missed > 0 && (
-                    <span className="absolute hidden group-hover:block text-xs text-white bg-gray-800 px-2 py-1 rounded shadow -top-7 left-1/2 transform -translate-x-1/2 whitespace-nowrap z-10">
-                      {missed} missed
-                    </span>
-                  )}
-                </div>
+                {missedPercent > 0 && (
+                  <div
+                    className="bg-red-400 hover:bg-red-500 transition-all duration-200"
+                    style={{ width: `${missedPercent}%` }}
+                    onMouseEnter={() => setHoveredSection({ shift: index, text: `${missed} missed` })}
+                    onMouseLeave={() => setHoveredSection(null)}
+                  />
+                )}
 
                 {/* Remaining section (gray) */}
-                <div
-                  className="bg-gray-200 flex-1"
-                  style={{ width: `${remainingPercent}%` }}
-                />
+                {remainingPercent > 0 && (
+                  <div
+                    className="bg-gray-200 hover:bg-gray-300 flex-1 transition-all duration-200"
+                    style={{ width: `${remainingPercent}%` }}
+                    onMouseEnter={() => setHoveredSection({ shift: index, text: `${total - completed - missed} remaining` })}
+                    onMouseLeave={() => setHoveredSection(null)}
+                  />
+                )}
               </div>
             </div>
           );

@@ -1,1 +1,6 @@
 @import "tailwindcss";
+
+body {
+  font-family: 'Raleway', sans-serif;
+  color: #1B2B3A;
+}

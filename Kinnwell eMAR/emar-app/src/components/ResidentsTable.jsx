@@ -1,20 +1,26 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Home } from 'lucide-react';
 
 export default function ResidentsTable({ residents }) {
-  // calculate how many residents are completed
+  const [isCollapsed, setIsCollapsed] = useState(false);
   const completedCount = residents.filter((r) => r.status === 'completed').length;
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-gray-200">
-      {/* Filters Row */}
-      <div className="px-6 py-4 border-b border-gray-200">
-        <div className="flex items-center space-x-4">
+    <div>
+      {/* Filters Bar - Separate from table */}
+      <div className="bg-white rounded-2xl shadow-sm p-4 mb-4 ">
+        <div className="text-lg font-bold text-[#1B2B3A] flex items-center space-x-8">
           {['Current Shift', 'Facility', 'Status'].map((filter) => (
             <select
               key={filter}
-              className="border border-gray-300 rounded-md px-3 py-1 text-sm"
+              className="rounded-md px-4 py-2.5 text-base font-bold text-[#1B2B3A] bg-transparent focus:outline-none appearance-none cursor-pointer hover:bg-gray-50 "
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231B2B3A' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 0.75rem center',
+                paddingRight: '2.5rem'
+              }}
             >
               <option>{filter}</option>
             </select>
@@ -22,68 +28,114 @@ export default function ResidentsTable({ residents }) {
         </div>
       </div>
 
-      {/* Residents List */}
-      <div className="px-6 py-4">
-        <div className="flex items-center mb-4">
-          <ChevronDown className="w-4 h-4 text-gray-400 mr-2" />
-          <span className="text-sm font-medium text-gray-700">
-            Morning: 8:00 AM - 10:00 AM
-          </span>
-          <span className="ml-auto text-sm text-gray-500">
+      {/* Residents Table */}
+      <div className="bg-white rounded-2xl shadow-sm">
+        {/* Collapsible Header */}
+        <div 
+          className="px-6 py-6 border-b border-gray-200 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+        >
+          <div className="flex items-center space-x-4">
+            {isCollapsed ? (
+              <ChevronDown className="w-5 h-5 text-[#1B2B3A]" />
+            ) : (
+              <ChevronUp className="w-5 h-5 text-[#1B2B3A]" />
+            )}
+            <span className="text-base font-bold text-[#1B2B3A]">
+              Morning: 8:00 AM - 10:00 AM
+            </span>
+          </div>
+          <span className="text-sm text-gray-500">
             {completedCount} of {residents.length} residents serviced
           </span>
         </div>
 
-        <div className="space-y-4">
-          {residents.map((resident) => (
-            <div
-              key={resident.id}
-              className="flex items-center justify-between p-4 border border-gray-200 rounded-lg"
-            >
-              {/* Resident Info */}
-              <div className="flex items-center space-x-4">
-                <img
-                  src={resident.photo}
-                  alt={resident.name}
-                  className="w-12 h-12 rounded-full bg-gray-300"
-                />
-                <div>
-                  <div className="flex items-center space-x-2">
-                    {/* Resident name links to detail page */}
-                    <Link
-                      to={`/resident/${resident.id}`}
-                      className="font-medium text-blue-600 hover:underline"
-                    >
-                      {resident.name}
-                    </Link>
-                    <span className="text-sm text-gray-500">#{resident.room}</span>
-                  </div>
-                  <p className="text-sm text-gray-600">{resident.time}</p>
-                  <p className="text-sm text-gray-600">{resident.medication}</p>
-                  {resident.specialInstructions && (
-                    <p className="text-xs text-blue-600">Special Instructions</p>
-                  )}
-                </div>
-              </div>
-
-              {/* Status + Action */}
-              <div className="flex items-center space-x-4">
-                {resident.status === 'completed' ? (
-                  <CheckCircle2 className="w-6 h-6 text-green-500" />
-                ) : (
-                  <AlertCircle className="w-6 h-6 text-red-500" />
-                )}
-                {/* Button links to detail page */}
-                <Link
-                  to={`/resident/${resident.id}`}
-                  className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 text-sm"
+        {/* Residents List - Collapsible */}
+        {!isCollapsed && (
+          <div className="px-6 py-4">
+            <div className="space-y-4">
+              {residents.map((resident) => (
+                <div
+                  key={resident.id}
+                  className="flex items-start justify-between p-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 transition-colors"
                 >
-                  Administer Meds
-                </Link>
-              </div>
+                  {/* Left side - Photo and Info */}
+                  <div className="flex items-start space-x-4">
+                    {/* Photo */}
+                    <img
+                      src={resident.photo}
+                      alt={resident.name}
+                      className="w-16 h-20 rounded-lg object-cover bg-gray-100"
+                    />
+
+                    {/* Info */}
+                    <div className="flex-1">
+                      {/* Name and Room */}
+                      <div className="flex items-center space-x-2 mb-2">
+                        <Link
+                          to={`/resident/${resident.id}`}
+                          className="font-bold text-[#1B2B3A] hover:underline text-base"
+                        >
+                          {resident.name}
+                        </Link>
+                        <Home className="w-4 h-4 text-gray-400" />
+                        <span className="text-sm text-gray-600">#{resident.room}</span>
+                      </div>
+
+                      {/* Medications - can display multiple */}
+                      <div className="space-y-1">
+                        {resident.medications ? (
+                          resident.medications.map((med, index) => (
+                            <div key={index} className="flex items-start space-x-2">
+                                <div className="flex items-baseline space-x-2">
+                                  <span className="font-semibold text-sm">{med.time}</span>
+                                  <span className="text-sm text-[#1B2B3A]">
+                                    {med.dose} of <span className="font-medium">{med.name}</span>
+                                  </span>
+                                </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="flex items-start space-x-2">
+                            <div className={`w-1 h-12 rounded-full ${
+                              resident.status === 'completed' ? 'bg-green-500' : 
+                              resident.status === 'missed' ? 'bg-red-500' : 
+                              'bg-red-500'
+                            }`} />
+                            <div>
+                              <div className="flex items-baseline space-x-2">
+                                <span className="font-medium text-sm">{resident.time}</span>
+                                <span className="text-sm text-gray-600">{resident.medication}</span>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Special Instructions */}
+                      {resident.specialInstructions && (
+                        <p className="text-sm text-gray-900 font-medium mt-2">
+                          Special Instructions:
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right side - Status Icon */}
+                  <div className="flex-shrink-0">
+                    {resident.status === 'completed' ? (
+                      <CheckCircle2 className="w-8 h-8 text-green-500" />
+                    ) : resident.status === 'missed' ? (
+                      <AlertCircle className="w-8 h-8 text-red-500" />
+                    ) : (
+                      <AlertCircle className="w-8 h-8 text-red-500" />
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );

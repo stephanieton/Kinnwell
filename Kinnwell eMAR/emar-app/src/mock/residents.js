@@ -2,12 +2,11 @@
 // Temporary placeholder data – replace with API response later
 
 export const mockShifts = [
-  { name: 'Lunch', total: 6, completed: 1, missed: 0 },
-  { name: 'Morning', total: 6, completed: 0, missed: 0 },
+  { name: 'Morning', total: 6, completed: 1, missed: 1 },  // 1 completed (Rose), 1 missed (Howard), 1 pending (Margaret)
+  { name: 'Lunch', total: 6, completed: 0, missed: 0 },
   { name: 'Evening', total: 6, completed: 0, missed: 0 },
   { name: 'Bedtime', total: 6, completed: 0, missed: 0 }
 ];
-
 export const mockResidents = [
   {
     id: 1,
@@ -22,10 +21,11 @@ export const mockResidents = [
     primaryPhysician: 'Dr. Johnson',
     activeMeds: 4,
     nextDue: '9:00 PM',
-    time: '9:00 AM',
-    medication: 'ATORVASTATIN (5mg)',
-    status: 'pending',
-    specialInstructions: true
+    status: 'completed',
+    specialInstructions: false,
+    medications: [
+      { time: '9:00 AM', dose: '1 tab', name: 'ATORVASTATIN (5mg)' }
+    ]
   },
   {
     id: 2,
@@ -40,10 +40,31 @@ export const mockResidents = [
     primaryPhysician: 'Dr. Smith',
     activeMeds: 2,
     nextDue: '8:00 PM',
-    time: '8:00 AM',
-    medication: 'ATORVASTATIN (5mg)',
-    status: 'completed',
-    specialInstructions: false
+    status: 'missed',
+    specialInstructions: false,
+    medications: [
+      { time: '8:00 AM', dose: '1 tab', name: 'ATORVASTATIN (5mg)' }
+    ]
+  },
+  {
+    id: 3,
+    name: 'Margaret Wilson',
+    room: '107',
+    birthDate: 'June 10, 1955',
+    age: 70,
+    photo: '/api/placeholder/160/160',
+    diagnoses: ['Arthritis'],
+    dietaryRestrictions: 'None',
+    specialNotes: 'Hard of hearing',
+    primaryPhysician: 'Dr. Johnson',
+    activeMeds: 3,
+    nextDue: '9:15 AM',
+    status: 'pending',
+    specialInstructions: false,
+    medications: [
+      { time: '9:15 AM', dose: '1 tab', name: 'LISINOPRIL (10mg)' },
+      { time: '9:15 AM', dose: '2 tabs', name: 'METFORMIN (500mg)' }
+    ]
   }
 ];
 

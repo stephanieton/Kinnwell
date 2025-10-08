@@ -9,10 +9,10 @@ export default function Header() {
           <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center">
             <Pill className="w-5 h-5 text-white" />
           </div>
-          <h1 className="text-xl font-semibold text-gray-900">Medpass Dashboard</h1>
+          <h1 className="text-xl font-bold text-[#1B2B3A]">Medpass Dashboard</h1>
         </div>
         <div className="flex items-center space-x-4">
-          <span className="text-sm text-gray-600">Welcome, user</span>
+          <span className="text-sm font-semibold text-[#1B2B3A]">Welcome, user</span>
           <div className="w-8 h-8 bg-gray-300 rounded-full"></div>
         </div>
       </div>
