@@ -5,6 +5,11 @@ import { ChevronDown, ChevronUp, CheckCircle2, AlertCircle, Home } from 'lucide-
 export default function ResidentsTable({ residents }) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const completedCount = residents.filter((r) => r.status === 'completed').length;
+  const filterOptions = {
+  'Current Shift': ['Morning', 'Lunch', 'Evening', 'Bedtime'],
+  Facility: ['Assisted Living', 'Memory Care', 'Skilled Nursing'],
+  Status: ['All', 'Completed', 'Missed', 'Pending']
+};
 
   return (
     <div>
@@ -12,19 +17,42 @@ export default function ResidentsTable({ residents }) {
       <div className="bg-white rounded-2xl shadow-sm p-4 mb-4 ">
         <div className="text-lg font-bold text-[#1B2B3A] flex items-center space-x-8">
           {['Current Shift', 'Facility', 'Status'].map((filter) => (
-            <select
-              key={filter}
-              className="rounded-md px-4 py-2.5 text-base font-bold text-[#1B2B3A] bg-transparent focus:outline-none appearance-none cursor-pointer hover:bg-gray-50 "
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%231B2B3A' d='M6 9L1 4h10z'/%3E%3C/svg%3E")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 0.75rem center',
-                paddingRight: '2.5rem'
-              }}
-            >
-              <option>{filter}</option>
-            </select>
-          ))}
+            <div key={filter} className="relative">
+              <select
+                className="
+                  rounded-md
+                  pl-4 pr-10
+                  py-2.5
+                  text-base font-bold
+                  text-[#1B2B3A]
+                  bg-transparent
+                  border border-transparent
+                  focus:outline-none
+                  appearance-none
+                  cursor-pointer
+                  hover:bg-gray-50
+                "
+                defaultValue=""
+              >
+                <option disabled value="">
+                  {filter}
+                </option>
+                {filterOptions[filter].map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+
+    {/* ChevronDown icon */}
+    <ChevronDown
+      className="absolute right-2 top-1/2 -translate-y-1/2 text-[#1B2B3A] pointer-events-none w-4 h-4"
+    />
+  </div>
+))}
+
+
+
         </div>
       </div>
 
@@ -32,7 +60,7 @@ export default function ResidentsTable({ residents }) {
       <div className="bg-white rounded-2xl shadow-sm">
         {/* Collapsible Header */}
         <div 
-          className="px-6 py-6 border-b border-gray-200 flex items-center justify-between cursor-pointer hover:bg-gray-50"
+          className="px-6 py-6 border-b border-gray-200 flex items-center justify-between cursor-pointer"
           onClick={() => setIsCollapsed(!isCollapsed)}
         >
           <div className="flex items-center space-x-4">
@@ -57,7 +85,7 @@ export default function ResidentsTable({ residents }) {
               {residents.map((resident) => (
                 <div
                   key={resident.id}
-                  className="flex items-start justify-between p-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 transition-colors"
+                  className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl hover:border-gray-300 transition-colors"
                 >
                   {/* Left side - Photo and Info */}
                   <div className="flex items-start space-x-4">
@@ -121,14 +149,16 @@ export default function ResidentsTable({ residents }) {
                     </div>
                   </div>
 
-                  {/* Right side - Status Icon */}
+                  {/* Right side - Status Button */}
                   <div className="flex-shrink-0">
                     {resident.status === 'completed' ? (
-                      <CheckCircle2 className="w-8 h-8 text-green-500" />
-                    ) : resident.status === 'missed' ? (
-                      <AlertCircle className="w-8 h-8 text-red-500" />
+                      <button className="px-4 py-2 bg-green-100 text-green-700 rounded-lg font-medium text-sm border border-green-300">
+                        Administered
+                      </button>
                     ) : (
-                      <AlertCircle className="w-8 h-8 text-red-500" />
+                      <button className="px-4 py-2 bg-red-100 text-red-700 rounded-lg font-medium text-sm border border-red-300">
+                        Unadministered
+                      </button>
                     )}
                   </div>
                 </div>

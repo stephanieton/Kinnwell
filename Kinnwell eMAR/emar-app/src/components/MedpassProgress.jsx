@@ -51,7 +51,7 @@ export default function MedpassProgress({ shifts = [] }) {
                 {/* Completed section (green) */}
                 {completedPercent > 0 && (
                   <div
-                    className="bg-green-400 hover:bg-green-500 transition-all duration-200"
+                    className="bg-green-300 hover:bg-green-400 transition-all duration-200"
                     style={{ width: `${completedPercent}%` }}
                     onMouseEnter={() => setHoveredSection({ shift: index, text: `${completed} completed` })}
                     onMouseLeave={() => setHoveredSection(null)}
@@ -61,7 +61,7 @@ export default function MedpassProgress({ shifts = [] }) {
                 {/* Missed section (red) */}
                 {missedPercent > 0 && (
                   <div
-                    className="bg-red-400 hover:bg-red-500 transition-all duration-200"
+                    className="bg-red-300 hover:bg-red-400 transition-all duration-200"
                     style={{ width: `${missedPercent}%` }}
                     onMouseEnter={() => setHoveredSection({ shift: index, text: `${missed} missed` })}
                     onMouseLeave={() => setHoveredSection(null)}
