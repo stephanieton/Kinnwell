@@ -65,7 +65,7 @@ export default function MedpassDashboard() {
       <div className="px-6 py-6">
         <div className="grid grid-cols-2 gap-6 mb-6">
           <MedpassProgress shifts={shifts} />
-          <AlertsPanel alerts={alerts} />
+          <AlertsPanel alerts={alerts} residents={residents} />
         </div>
         <ResidentsTable residents={residents} />
       </div>

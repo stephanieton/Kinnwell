@@ -20,7 +20,7 @@
   --space-xl: 2rem;     /* 32px */
 
   /* Typography */
-  --font-family: system-ui, sans-serif;
+  --font-family: Raleway, system-ui, sans-serif;
   --font-size-sm: 0.875rem;  /* 14px */
   --font-size-base: 1rem;    /* 16px */
   --font-size-lg: 1.125rem;  /* 18px */
@@ -29,6 +29,8 @@
   /* Radius & Shadows */
   --radius-md: 0.5rem; /* 8px */
   --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
 }
 
 /* -------------------------
@@ -59,6 +61,98 @@ body {
 /* Fixed card height for top row */
 .dashboard-card {
   height: 300px;
+}
+
+/* -------------------------
+   Custom Dropdown Styles
+   ------------------------- */
+.custom-dropdown {
+  position: relative;
+  min-width: 180px;
+}
+
+.custom-dropdown-button {
+  appearance: none;
+  border-radius: 0.75rem;
+  padding: 0.75rem 3rem 0.75rem 1.25rem;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: #1B2B3A;
+  cursor: pointer;
+  transition: all 150ms ease;
+  text-align: left;
+  width: 100%;
+}
+
+.custom-dropdown-button:focus {
+  outline: none;
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.1);
+}
+
+.custom-dropdown-icon {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #6b7280;
+  pointer-events: none;
+  transition: transform 200ms ease;
+}
+
+.custom-dropdown-icon.open {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.custom-dropdown-menu {
+  position: absolute;
+  z-index: 50;
+  margin-top: 0.5rem;
+  width: 100%;
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  max-height: 18rem;
+  overflow-y: auto;
+}
+
+.custom-dropdown-option {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1.25rem;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: #374151;
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 150ms ease;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.custom-dropdown-option:last-child {
+  border-bottom: none;
+}
+
+.custom-dropdown-option:hover {
+  background-color: #f9fafb;
+}
+
+.custom-dropdown-option.selected {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.custom-dropdown-checkmark {
+  width: 1rem;
+  height: 1rem;
+  color: #2563eb;
 }
 
 /* -------------------------
