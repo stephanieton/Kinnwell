@@ -1,72 +1,132 @@
-import { mockShifts, mockResidents, mockMedications, mockAlerts } from '../mock/residents.js';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001/api';
-const USE_MOCK_DATA = import.meta.env.VITE_USE_MOCK_DATA === 'true'; // from .env
-
-// Optional: log for debugging
-console.log("API_BASE_URL:", API_BASE_URL);
-console.log("USE_MOCK_DATA:", USE_MOCK_DATA);
-
+// src/services/medpassService.js
+import { mockScheduleData, mockPRNMedications, mockAlerts } from '../mock/residents';
+import { processScheduleDataResets } from './medicationResetService';
 
 export const medpassService = {
-  async getShifts() {
-    if (USE_MOCK_DATA) {
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockShifts;
-    }
+  getScheduleData: async () => {
+    await new Promise(resolve => setTimeout(resolve, 300));
     
-    const response = await fetch(`${API_BASE_URL}/shifts`);
-    if (!response.ok) throw new Error('Failed to fetch shifts');
-    return response.json();
+    // Process resets before returning data
+    // This checks all medications and resets them if needed based on frequency
+    const processedData = processScheduleDataResets(mockScheduleData);
+    
+    return processedData;
   },
 
-  async getResidents(shiftName = 'Morning') {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockResidents;
-    }
-    
-    const response = await fetch(`${API_BASE_URL}/residents?shift=${shiftName}`);
-    if (!response.ok) throw new Error('Failed to fetch residents');
-    return response.json();
+  getPRNMedications: async (residentId) => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return mockPRNMedications[residentId] || [];
   },
 
-  async getMedications(residentId) {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockMedications[residentId] || { scheduled: [], prn: [] };
-    }
-    
-    const response = await fetch(`${API_BASE_URL}/residents/${residentId}/medications`);
-    if (!response.ok) throw new Error('Failed to fetch medications');
-    return response.json();
+  getAlerts: async () => {
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return mockAlerts;
   },
 
-  async getAlerts() {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return mockAlerts;
-    }
+  administerMedication: async (residentId, medicationId, data) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
     
-    const response = await fetch(`${API_BASE_URL}/alerts`);
-    if (!response.ok) throw new Error('Failed to fetch alerts');
-    return response.json();
-  },
-
-  async administerMedication(residentId, medicationName, status = 'administered') {
-    if (USE_MOCK_DATA) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-      console.log(`Mock: Administering ${medicationName} to resident ${residentId} - Status: ${status}`);
-      return { success: true };
-    }
+    // Find the medication and update it
+    const scheduleData = mockScheduleData;
+    let medicationUpdated = false;
     
-    const response = await fetch(`${API_BASE_URL}/medications/administer`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ residentId, medicationName, status })
+    // Search through all shifts to find the medication
+    Object.keys(scheduleData.scheduleByShift).forEach(shiftKey => {
+      const shift = scheduleData.scheduleByShift[shiftKey];
+      const resident = shift.residentsInShift.find(r => r.residentId === residentId);
+      
+      if (resident) {
+        const medication = resident.medicationsForShift.find(m => m.medicationId === medicationId);
+        
+        if (medication) {
+          // Get current date and time
+          const now = new Date();
+          const currentDate = now.toISOString().split('T')[0]; // YYYY-MM-DD format
+          const currentTime = now.toLocaleString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            hour: 'numeric', 
+            minute: '2-digit', 
+            hour12: true 
+          }); // Format: "Nov 18, 9:15 AM"
+          
+          // Update medication status
+          medication.isMedicationCompleted = true;
+          medication.isMedicationMissed = false;
+          medication.medicationCompletedTime = currentTime;
+          medication.medicationLastAdministeredDate = currentDate;
+          
+          medicationUpdated = true;
+          
+          console.log(`✅ Administered: ${medication.medicationName} to ${resident.residentName}`);
+          console.log(`   Time: ${currentTime}`);
+          console.log(`   Date: ${currentDate}`);
+        }
+      }
     });
-    if (!response.ok) throw new Error('Failed to administer medication');
-    return response.json();
+    
+    // Also check PRN medications
+    if (!medicationUpdated && mockPRNMedications[residentId]) {
+      const prnMed = mockPRNMedications[residentId].find(m => m.medicationId === medicationId);
+      if (prnMed) {
+        const now = new Date();
+        const currentDate = now.toISOString().split('T')[0];
+        const currentTime = now.toLocaleString('en-US', { 
+          month: 'short', 
+          day: 'numeric', 
+          hour: 'numeric', 
+          minute: '2-digit', 
+          hour12: true 
+        });
+        
+        prnMed.isMedicationCompleted = true;
+        prnMed.medicationCompletedTime = currentTime;
+        prnMed.medicationLastAdministeredDate = currentDate;
+        
+        console.log(`✅ Administered PRN: ${prnMed.medicationName}`);
+      }
+    }
+    
+    return { success: true };
+  },
+
+  noPassMedication: async (residentId, medicationId, data) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    
+    // Find and mark as missed
+    const scheduleData = mockScheduleData;
+    let medicationUpdated = false;
+    
+    Object.keys(scheduleData.scheduleByShift).forEach(shiftKey => {
+      const shift = scheduleData.scheduleByShift[shiftKey];
+      const resident = shift.residentsInShift.find(r => r.residentId === residentId);
+      
+      if (resident) {
+        const medication = resident.medicationsForShift.find(m => m.medicationId === medicationId);
+        
+        if (medication) {
+          medication.isMedicationMissed = true;
+          medication.isMedicationCompleted = false;
+          
+          medicationUpdated = true;
+          
+          console.log(`❌ No Pass: ${medication.medicationName} for ${resident.residentName}`);
+          console.log(`   Reason: ${data?.reason || 'Not specified'}`);
+        }
+      }
+    });
+    
+    // Also check PRN medications
+    if (!medicationUpdated && mockPRNMedications[residentId]) {
+      const prnMed = mockPRNMedications[residentId].find(m => m.medicationId === medicationId);
+      if (prnMed) {
+        prnMed.isMedicationMissed = true;
+        prnMed.isMedicationCompleted = false;
+        
+        console.log(`❌ No Pass PRN: ${prnMed.medicationName}`);
+      }
+    }
+    
+    return { success: true };
   }
 };

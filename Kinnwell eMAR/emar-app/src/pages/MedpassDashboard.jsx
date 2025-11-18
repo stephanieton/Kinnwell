@@ -4,11 +4,10 @@ import MedpassProgress from '../components/MedpassProgress.jsx';
 import AlertsPanel from '../components/AlertsPanel.jsx';
 import ResidentsTable from '../components/ResidentsTable.jsx';
 import { medpassService } from '../services/medpassService.js';
+import * as scheduleHelpers from '../utils/scheduleHelpers.js';
 
 export default function MedpassDashboard() {
-  const [shifts, setShifts] = useState([]);
-  const [residents, setResidents] = useState([]);
-  const [alerts, setAlerts] = useState([]);
+  const [scheduleData, setScheduleData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -17,15 +16,9 @@ export default function MedpassDashboard() {
       try {
         setLoading(true);
         
-        const [shiftsData, residentsData, alertsData] = await Promise.all([
-          medpassService.getShifts(),
-          medpassService.getResidents('Morning'),
-          medpassService.getAlerts()
-        ]);
-
-        setShifts(shiftsData);
-        setResidents(residentsData);
-        setAlerts(alertsData);
+        // Single API call to get all schedule data
+        const data = await medpassService.getScheduleData();
+        setScheduleData(data);
       } catch (err) {
         setError(err.message);
         console.error('Error fetching dashboard data:', err);
@@ -59,15 +52,22 @@ export default function MedpassDashboard() {
     );
   }
 
+  // Derive data from scheduleData using helper functions
+  const shifts = scheduleHelpers.getShiftsArray(scheduleData);
+  const allResidents = scheduleHelpers.getAllResidents(scheduleData);
+
   return (
     <div>
       <HeaderBar />
       <div className="px-6 py-6">
         <div className="grid grid-cols-2 gap-6 mb-6">
           <MedpassProgress shifts={shifts} />
-          <AlertsPanel alerts={alerts} residents={residents} />
+          <AlertsPanel scheduleData={scheduleData} />
         </div>
-        <ResidentsTable residents={residents} />
+        <ResidentsTable 
+          scheduleData={scheduleData}
+          residents={allResidents}
+        />
       </div>
     </div>
   );
