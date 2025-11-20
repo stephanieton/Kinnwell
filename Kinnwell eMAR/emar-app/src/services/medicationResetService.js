@@ -5,27 +5,73 @@
  * and last administered date
  */
 export const shouldResetMedication = (medication) => {
+  // If never been given, don't reset
   if (!medication.medicationLastAdministeredDate) {
-    return false; // Never been given, don't reset
+    return false;
   }
   
-  const lastGivenDate = new Date(medication.medicationLastAdministeredDate);
+  // Get today's date in YYYY-MM-DD format
   const today = new Date();
-  today.setHours(0, 0, 0, 0); // Reset to start of day
-  lastGivenDate.setHours(0, 0, 0, 0);
+  const todayString = today.toISOString().split('T')[0];
   
-  const daysDifference = Math.floor((today - lastGivenDate) / (1000 * 60 * 60 * 24));
+  // Compare date strings directly
+  const lastGivenDateString = medication.medicationLastAdministeredDate;
+  
+  console.log(`🔍 Checking reset for ${medication.medicationName}:`, {
+    lastDate: lastGivenDateString,
+    today: todayString,
+    frequency: medication.medicationFrequency,
+    isSameDay: lastGivenDateString === todayString
+  });
+  
+  // If administered today, NEVER reset
+  if (lastGivenDateString === todayString) {
+    console.log(`✅ Same day - NO RESET for ${medication.medicationName}`);
+    return false;
+  }
+  
+  // Parse dates for day difference calculation
+  const lastGivenDate = new Date(lastGivenDateString);
+  const todayDate = new Date(todayString);
+  
+  // Calculate difference in days
+  const daysDifference = Math.floor((todayDate - lastGivenDate) / (1000 * 60 * 60 * 24));
+  
+  // Determine if reset is needed based on frequency
+  let shouldReset = false;
   
   switch (medication.medicationFrequency) {
     case 'daily':
-      return daysDifference >= 1; // Reset if last given yesterday or earlier
+      // Reset if last given was yesterday or earlier
+      shouldReset = daysDifference >= 1;
+      break;
+      
     case 'twice-daily':
-      return daysDifference >= 1; // Reset at start of new day
+      // Reset at start of new day (both doses given in same day)
+      shouldReset = daysDifference >= 1;
+      break;
+      
     case 'weekly':
-      return daysDifference >= 7;
+      // Reset if it's been 7 or more days
+      shouldReset = daysDifference >= 7;
+      break;
+      
+    case 'as-needed':
+      // PRN medications don't auto-reset
+      shouldReset = false;
+      break;
+      
     default:
-      return false;
+      // Unknown frequency, don't reset
+      shouldReset = false;
+      break;
   }
+  
+  if (shouldReset) {
+    console.log(`⚠️ WILL RESET: ${medication.medicationName} (${daysDifference} days old)`);
+  }
+  
+  return shouldReset;
 };
 
 /**
@@ -33,11 +79,14 @@ export const shouldResetMedication = (medication) => {
  */
 export const resetMedicationIfNeeded = (medication) => {
   if (shouldResetMedication(medication)) {
+    console.log(`🔄 Resetting medication: ${medication.medicationName} (last given: ${medication.medicationLastAdministeredDate})`);
+    
     return {
       ...medication,
       isMedicationCompleted: false,
       isMedicationMissed: false,
       medicationCompletedTime: null
+      // Keep medicationLastAdministeredDate to track history
     };
   }
   return medication;
@@ -45,20 +94,48 @@ export const resetMedicationIfNeeded = (medication) => {
 
 /**
  * Process all medications in schedule data and reset as needed
+ * This function is called every time schedule data is fetched
+ * NOTE: This MUTATES the original data to preserve administration changes
  */
 export const processScheduleDataResets = (scheduleData) => {
-  const updatedSchedule = { ...scheduleData };
-  
-  Object.keys(updatedSchedule.scheduleByShift).forEach(shiftKey => {
-    const shift = updatedSchedule.scheduleByShift[shiftKey];
+  // Process each shift - mutate in place to preserve changes
+  Object.keys(scheduleData.scheduleByShift).forEach(shiftKey => {
+    const shift = scheduleData.scheduleByShift[shiftKey];
     
-    shift.residentsInShift = shift.residentsInShift.map(resident => ({
-      ...resident,
-      medicationsForShift: resident.medicationsForShift.map(med => 
-        resetMedicationIfNeeded(med)
-      )
-    }));
+    // Process each resident in the shift
+    shift.residentsInShift.forEach(resident => {
+      // Process all medications for this resident
+      resident.medicationsForShift.forEach((med, index) => {
+        const resetMed = resetMedicationIfNeeded(med);
+        // Only update if medication was actually reset
+        if (resetMed !== med) {
+          resident.medicationsForShift[index] = resetMed;
+        }
+      });
+    });
   });
   
-  return updatedSchedule;
+  return scheduleData;
+};
+
+/**
+ * Get a human-readable description of when a medication will reset
+ */
+export const getResetDescription = (medication) => {
+  if (!medication.medicationLastAdministeredDate) {
+    return 'Not yet administered';
+  }
+  
+  switch (medication.medicationFrequency) {
+    case 'daily':
+      return 'Resets daily';
+    case 'twice-daily':
+      return 'Given twice per day';
+    case 'weekly':
+      return 'Resets weekly';
+    case 'as-needed':
+      return 'PRN - As needed';
+    default:
+      return 'Unknown frequency';
+  }
 };

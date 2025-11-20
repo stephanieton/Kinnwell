@@ -1,7 +1,8 @@
 // src/mock/residents.js
 // New clear structure for backend
 
-export const mockScheduleData = {
+// Using 'let' instead of 'const' to allow mutations
+let mockScheduleData = {
   scheduleByShift: {
     morning: {
       shiftName: "Morning",
@@ -251,8 +252,11 @@ export const mockScheduleData = {
   }
 };
 
+// Export the mutable mock data
+export { mockScheduleData };
+
 // PRN Medications (keep separate)
-export const mockPRNMedications = {
+let mockPRNMedications = {
   1: [
     {
       medicationId: "p1",
@@ -286,6 +290,8 @@ export const mockPRNMedications = {
     }
   ]
 };
+
+export { mockPRNMedications };
 
 export const mockAlerts = [
   {

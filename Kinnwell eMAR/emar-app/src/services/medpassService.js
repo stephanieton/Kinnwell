@@ -6,11 +6,15 @@ export const medpassService = {
   getScheduleData: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
     
+    console.log('🔵 getScheduleData called - checking for resets');
+    
     // Process resets before returning data
     // This checks all medications and resets them if needed based on frequency
-    const processedData = processScheduleDataResets(mockScheduleData);
+    // NOTE: This mutates mockScheduleData to preserve administration changes
+    processScheduleDataResets(mockScheduleData);
     
-    return processedData;
+    console.log('🔵 getScheduleData returning data');
+    return mockScheduleData;
   },
 
   getPRNMedications: async (residentId) => {
@@ -26,6 +30,8 @@ export const medpassService = {
   administerMedication: async (residentId, medicationId, data) => {
     await new Promise(resolve => setTimeout(resolve, 300));
     
+    console.log('🔵 administerMedication called:', { residentId, medicationId });
+    
     // Find the medication and update it
     const scheduleData = mockScheduleData;
     let medicationUpdated = false;
@@ -39,6 +45,12 @@ export const medpassService = {
         const medication = resident.medicationsForShift.find(m => m.medicationId === medicationId);
         
         if (medication) {
+          console.log('🔵 BEFORE update:', {
+            name: medication.medicationName,
+            completed: medication.isMedicationCompleted,
+            lastDate: medication.medicationLastAdministeredDate
+          });
+          
           // Get current date and time
           const now = new Date();
           const currentDate = now.toISOString().split('T')[0]; // YYYY-MM-DD format
@@ -55,6 +67,13 @@ export const medpassService = {
           medication.isMedicationMissed = false;
           medication.medicationCompletedTime = currentTime;
           medication.medicationLastAdministeredDate = currentDate;
+          
+          console.log('🟢 AFTER update:', {
+            name: medication.medicationName,
+            completed: medication.isMedicationCompleted,
+            lastDate: medication.medicationLastAdministeredDate,
+            time: currentTime
+          });
           
           medicationUpdated = true;
           
@@ -87,6 +106,7 @@ export const medpassService = {
       }
     }
     
+    console.log('🔵 administerMedication complete, returning success');
     return { success: true };
   },
 
